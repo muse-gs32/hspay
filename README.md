@@ -111,4 +111,5 @@ to deploy with a zero balance instead of failing mid-transaction.
 - [x] Contract compiles; deploy script ready, funding-gated
 - [ ] Faucet HSK claimed (human + captcha) → `npm run deploy`
 - [ ] Live MCP reachable from demo network → flip `HSP_MODE=live`, re-test
-- [ ] Demo video + Git link (due 2026-12-03 12:00 CST)
+- [x] Demo video recorded: `demo/hspay-demo.mp4` (130.8s, 1280×720, real screen recording)
+- [ ] Git link for submission — no remote yet; create the GitHub repo and push (parent handles accounts)
