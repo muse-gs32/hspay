@@ -1,0 +1,19 @@
+HSPay demo — shot log (times approx., seconds from video start)
+Recording: headless Chromium via Patchright, 1280x720, video capture
+Server: http://localhost:8787 (sim mode). Anchor step NOT clicked.
+Keeper take: #5 of 12 (earlier takes discarded: on-screen status stopped at payment-safe — see report)
+Note: after pay the page is 1682px wide (signature <pre> blows out
+the grid); receipt/status shots are panned: scrollX=0 then scrollX=402.
+
+   0.9s  Title — landing, header + SIMULATED badge
+  15.1s  Step 1 — clicked 'Send terms & create order', Cart Mandate JSON shown
+  40.8s  Step 2 — clicked 'Verify, sign & pay'
+  45.9s  Pay completed on screen, status=payment-finalized
+  46.7s  Status payment-finalized (payer panel, right side)
+  58.8s  EIP-712 signature + payload on screen
+  75.8s  Receipt panel — labels + SIMULATED note (left side)
+  85.8s  Receipt panel — merchant / item / $12.50 USDC / payment-finalized (right side)
+  95.8s  Timeline walk-through (both agents' steps)
+ 106.8s  Footer — SIMULATED note, testnet-only, no real funds
+
+Raw video: hspay-demo-raw.webm

@@ -14,9 +14,9 @@
   .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.04em; }
   .badge.sim { background:#3a2b00; color:var(--warn); border:1px solid #6b4d00; }
   .badge.live { background:#00331f; color:var(--accent); border:1px solid #0a5c38; }
-  main { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:16px 28px 28px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; padding:16px 28px 28px; }
   @media (max-width:900px){ main{grid-template-columns:1fr;} }
-  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; min-width:0; }
   section.wide { grid-column:1 / -1; }
   h2 { margin:0 0 4px; font-size:17px; }
   .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
@@ -33,7 +33,7 @@
   .status.ok { color:var(--accent); }
   .status.bad { color:var(--bad); }
   .status.mid { color:var(--warn); }
-  pre { background:#0b0d11; border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; max-height:320px; font-size:12px; line-height:1.5; margin:10px 0 0; }
+  pre { background:#0b0d11; border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; max-height:320px; font-size:12px; line-height:1.5; margin:10px 0 0; white-space:pre-wrap; word-break:break-all; }
   .timeline { list-style:none; margin:0; padding:0; }
   .timeline li { padding:9px 0 9px 22px; border-left:2px solid var(--line); position:relative; }
   .timeline li::before { content:""; position:absolute; left:-6px; top:14px; width:10px; height:10px; border-radius:50%; background:var(--blue); }
@@ -192,6 +192,17 @@ $("payBtn").onclick = async () => {
   try {
     const f = await api("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ flowId: flow.flowId }) });
     renderFlow(f);
+    // The gateway may report payment-safe first and advance to
+    // payment-finalized a moment later; keep watching so the UI shows
+    // the true final state instead of stopping at payment-safe.
+    if (f.status === "payment-safe") {
+      for (let i = 0; i < 15; i++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        const latest = await api("/api/status/" + flow.flowId);
+        renderFlow(latest);
+        if (latest.status === "payment-finalized" || latest.status === "payment-failed") break;
+      }
+    }
   } catch (e) { alert("Pay failed: " + e.message); }
   $("payBtn").disabled = false;
 };

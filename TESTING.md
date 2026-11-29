@@ -88,11 +88,27 @@ https://faucet.hsk.xyz` (exit 1). No transaction attempted.
 Mainnet-refusal branch (`chainId 177` without `--allow-mainnet`) is
 implemented but not live-tested — mainnet was deliberately not contacted.
 
+## 6. UI fixes (coordinator, 2026-11-29) — PASS 3/3
+
+Video production found two issues; both fixed in `public/index.html`
+(no server change):
+
+1. **Finality race**: `/api/pay` polling stopped at `payment-safe`
+   (a `TERMINAL_STATUS`), so the UI usually never showed
+   `payment-finalized` (2/16 takes). Fix: after pay returns
+   `payment-safe`, the page polls `GET /api/status/:flowId` up to 15s
+   until `payment-finalized`/`payment-failed`. Verified in headless
+   Chromium (Patchright): **payment-finalized on screen 3/3 runs**.
+2. **Horizontal overflow**: long hex lines in `<pre>` stretched the
+   page to 1682px at a 1280 viewport. Fix: `minmax(0,1fr)` grid
+   columns, `section { min-width: 0 }`, `pre` wraps
+   (`pre-wrap` + `break-all`). Verified: `scrollWidth` = 1280.
+
 ## Still missing / not tested
 
 - **Faucet HSK** (1 HSK / 24h, captcha — needs a human) → then `npm run deploy`.
 - **Live MCP end-to-end**: `https://mcp-qa.hashkeymerchant.com/` is
   blocked from this VM (Cloudflare / IP whitelist). Live client code is
   complete but unexercised; re-test from a network that can reach it.
-- **Interactive browser check** of the frontend (serving verified via curl).
-- Demo video + Git link for the Dec 3, 12:00 CST submission.
+- Demo video recorded: `demo/hspay-demo.mp4` (130.8s, 1280×720 H.264,
+  1.5 MB), real screen recording, all key frames verified legible.
